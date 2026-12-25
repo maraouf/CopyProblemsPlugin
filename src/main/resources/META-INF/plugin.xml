@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.moraouf.copyproblems</id>
     <name>Copy All Problems</name>
-    <version>1.0.15</version>
+    <version>1.0.16</version>
     <vendor email="me@moraouf.com" url="https://moraouf.com">Mohamed Abdelraouf</vendor>
 
     <description><![CDATA[
@@ -44,6 +44,11 @@
     ]]></description>
 
     <change-notes><![CDATA[
+        <b>1.0.16</b>
+        <ul>
+            <li>Compatibility: raised the supported IDE range to include <b>2026.3</b> (build 263). 1.0.15 stopped at 2026.2 and showed as incompatible on 2026.3.</li>
+            <li>Compatibility: declared the bundled Version Control plugin as an optional dependency, because 2026.3 moved the classes behind the <b>VCS-changed files</b> and <b>Current file's directory</b> scopes into it.</li>
+        </ul>
         <b>1.0.15</b>
         <ul>
             <li>Compatibility: raised the supported IDE range to include <b>2026.2</b> (build 262).</li>
@@ -131,6 +136,8 @@
 
     <!-- Works on any IntelliJ-platform IDE: IDEA, PyCharm, WebStorm, etc. -->
     <depends>com.intellij.modules.platform</depends>
+    <!-- 2026.3 moved the VCS classes (CodeSmellDetector, ChangeListManager) into this bundled plugin. Optional: older IDEs have them in core. -->
+    <depends optional="true" config-file="copyproblems-vcs.xml">com.intellij.platform.vcs</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <applicationConfigurable
@@ -141,7 +148,7 @@
         <notificationGroup id="Copy All Problems" displayType="BALLOON"/>
     </extensions>
 
-    <idea-version since-build="222" until-build="262.*"/>
+    <idea-version since-build="222" until-build="263.*"/>
 
     <actions>
         <action id="moraouf.CopyProblemsAction"

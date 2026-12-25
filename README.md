@@ -8,7 +8,7 @@
 
 Works in any IntelliJ-platform IDE: IntelliJ IDEA, PyCharm (Community and Professional), WebStorm, GoLand, RubyMine, CLion, etc.
 
-**Compatibility:** IntelliJ Platform **2022.2 through 2026.1** (builds `222`–`261.*`). The plugin ships as Java 17 bytecode, so a single build runs on every IDE in that range.
+**Compatibility:** IntelliJ Platform **2022.2 through 2026.3** (builds `222`–`263.*`). The plugin ships as Java 17 bytecode, so a single build runs on every IDE in that range.
 
 **Install from JetBrains Marketplace:**
 [plugins.jetbrains.com/plugin/31816-copy-all-problems](https://plugins.jetbrains.com/plugin/31816-copy-all-problems)
@@ -148,7 +148,7 @@ The plugin zip will appear at (the version follows the `version` in
 `build.gradle.kts`):
 
 ```
-dist/copy-problems-1.0.15.zip
+dist/copy-problems-1.0.16.zip
 ```
 
 ## Install in your IDE
@@ -217,6 +217,7 @@ copy-problems-plugin/
 │   └── resources/
 │       ├── META-INF/
 │       │   ├── plugin.xml                              # Plugin descriptor
+│       │   ├── copyproblems-vcs.xml                    # Optional VCS dependency (for 2026.3+)
 │       │   ├── pluginIcon.svg, pluginIcon_dark.svg     # Marketplace / plugins-panel icon
 │       └── icons/
 │           └── copyProblems.svg, copyProblems_dark.svg # In-IDE action icon
