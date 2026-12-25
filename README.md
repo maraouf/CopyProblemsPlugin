@@ -122,11 +122,14 @@ After installing the plugin (see below):
    "Analyzing…" disappears, you're good).
 3. Either:
     - Right-click anywhere in the editor → **Copy All Problems with Line Numbers**
-    - Or press **Ctrl+Shift+Alt+P** (Windows/Linux) / **⌘+Shift+Alt+P** (Mac)
+    - Or press **Ctrl+Shift+Alt+G** (Windows/Linux) / **⌘+Shift+Alt+G** (Mac).
+      The original shortcut with **P** still works wherever the IDE doesn't use
+      it for its own action (in Java files it runs *Introduce Functional Parameter*)
     - Or **Tools → Copy All Problems with Line Numbers**
-    - …or use **Copy All Problems as AI Prompt** (**Ctrl+Shift+Alt+A** /
-      **⌘+Shift+Alt+A**) to copy the same list prefixed with your instruction
-      header, ready to paste into an AI assistant.
+    - …or use **Copy All Problems as AI Prompt** (**Ctrl+Shift+Alt+Y** /
+      **⌘+Shift+Alt+Y**) to copy the same list prefixed with your instruction
+      header, ready to paste into an AI assistant. The original shortcut with
+      **A** still works except in Kotlin files (there it runs *Introduce Type Alias*).
 4. By default a modal popup confirms how many problems were copied (you can
    switch this to a balloon, an editor hint, or silent under
    **Settings → Tools → Copy All Problems → Notification style**).
@@ -148,7 +151,7 @@ The plugin zip will appear at (the version follows the `version` in
 `build.gradle.kts`):
 
 ```
-dist/copy-problems-1.0.16.zip
+dist/copy-problems-1.0.17.zip
 ```
 
 ## Install in your IDE

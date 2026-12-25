@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.moraouf.copyproblems</id>
     <name>Copy All Problems</name>
-    <version>1.0.16</version>
+    <version>1.0.17</version>
     <vendor email="me@moraouf.com" url="https://moraouf.com">Mohamed Abdelraouf</vendor>
 
     <description><![CDATA[
@@ -27,7 +27,7 @@
         settings panel.
         <br/><br/>
         <b>AI prompt:</b> the separate <i>Copy All Problems as AI Prompt</i> action
-        (<kbd>Ctrl+Shift+Alt+A</kbd> / <kbd>⌘+Shift+Alt+A</kbd>) copies the list in your chosen
+        (<kbd>Ctrl+Shift+Alt+Y</kbd> / <kbd>⌘+Shift+Alt+Y</kbd>) copies the list in your chosen
         format prefixed with a customizable instruction header, ready to paste straight into an
         AI assistant.
         <br/><br/>
@@ -40,14 +40,21 @@
         whitespace/formatting warnings are fixed and dropped from the copied list (off by default).
         <br/><br/>
         <b>How to use:</b> right-click in the editor → <i>Copy All Problems with Line Numbers</i>,
-        or press <kbd>Ctrl+Shift+Alt+P</kbd> (Windows/Linux) / <kbd>⌘+Shift+Alt+P</kbd> (Mac).
+        or press <kbd>Ctrl+Shift+Alt+G</kbd> (Windows/Linux) / <kbd>⌘+Shift+Alt+G</kbd> (Mac).
+        The original shortcuts, with <kbd>P</kbd> and <kbd>A</kbd> (AI prompt), still work wherever the IDE doesn't use them for its own actions.
     ]]></description>
 
     <change-notes><![CDATA[
+        <b>1.0.17</b>
+        <ul>
+            <li>New <b>shortcut for Copy All Problems</b>: <kbd>Ctrl+Shift+Alt+G</kbd> (Windows/Linux) / <kbd>⌘+Shift+Alt+G</kbd> (Mac). In Java files the IDE could run its own <i>Introduce Functional Parameter</i> on the original shortcut (<kbd>P</kbd>), so nothing was copied. The original still works wherever the IDE doesn't use it.</li>
+            <li>New <b>shortcut for Copy All Problems as AI Prompt</b>: <kbd>Ctrl+Shift+Alt+Y</kbd> (Windows/Linux) / <kbd>⌘+Shift+Alt+Y</kbd> (Mac). In Kotlin files the IDE could run its own <i>Introduce Type Alias</i> on the original shortcut (<kbd>A</kbd>).</li>
+            <li>Compatibility: declared the bundled Version Control plugin as an optional dependency, because 2026.3 moved the classes behind the <b>VCS-changed files</b> and <b>Current file's directory</b> scopes into it.</li>
+            <li>Internal: updated the build tools. No change to how the plugin works.</li>
+        </ul>
         <b>1.0.16</b>
         <ul>
             <li>Compatibility: raised the supported IDE range to include <b>2026.3</b> (build 263). 1.0.15 stopped at 2026.2 and showed as incompatible on 2026.3.</li>
-            <li>Compatibility: declared the bundled Version Control plugin as an optional dependency, because 2026.3 moved the classes behind the <b>VCS-changed files</b> and <b>Current file's directory</b> scopes into it.</li>
         </ul>
         <b>1.0.15</b>
         <ul>
@@ -158,6 +165,10 @@
                 description="Copies all diagnostics for the current file to clipboard">
             <add-to-group group-id="EditorPopupMenu" anchor="last"/>
             <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <!-- Two shortcuts: the IDE's own Introduce Functional Parameter and Reformat with Prettier also use P and can win. G is free in every 2026.3 keymap, and comes first so the menus show it. -->
+            <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift alt G"/>
+            <keyboard-shortcut keymap="Mac OS X" first-keystroke="meta shift alt G"/>
+            <keyboard-shortcut keymap="Mac OS X 10.5+" first-keystroke="meta shift alt G"/>
             <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift alt P"/>
             <keyboard-shortcut keymap="Mac OS X" first-keystroke="meta shift alt P"/>
             <keyboard-shortcut keymap="Mac OS X 10.5+" first-keystroke="meta shift alt P"/>
@@ -169,6 +180,10 @@
                 description="Copies diagnostics prefixed with an instruction header, ready to paste into an AI assistant">
             <add-to-group group-id="EditorPopupMenu" anchor="after" relative-to-action="moraouf.CopyProblemsAction"/>
             <add-to-group group-id="ToolsMenu" anchor="after" relative-to-action="moraouf.CopyProblemsAction"/>
+            <!-- Y for the same reason: in Kotlin files the IDE's own Introduce Type Alias takes A. -->
+            <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift alt Y"/>
+            <keyboard-shortcut keymap="Mac OS X" first-keystroke="meta shift alt Y"/>
+            <keyboard-shortcut keymap="Mac OS X 10.5+" first-keystroke="meta shift alt Y"/>
             <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift alt A"/>
             <keyboard-shortcut keymap="Mac OS X" first-keystroke="meta shift alt A"/>
             <keyboard-shortcut keymap="Mac OS X 10.5+" first-keystroke="meta shift alt A"/>
