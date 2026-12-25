@@ -1,0 +1,45 @@
+#!/bin/sh
+# Refuse a commit message carrying a Claude trailer (`Co-Authored-By: Claude …` or `Claude-Session: …`).
+#
+# WHY A HOOK: the assistant's default git instructions say to append both lines, and this project doesn't
+# want them. The history of `main` was rewritten on 2026-12-25 to strip them, which took a force-push.
+# Refusing here is far cheaper than another rewrite.
+#
+# IT REFUSES; IT DOES NOT SILENTLY STRIP. A silent rewrite would hide the mistake, and one bad match could
+# eat a real line of somebody's message.
+#
+# A REAL HUMAN CO-AUTHOR IS NOT BLOCKED: the pattern requires "Claude" in the value. It is anchored at the
+# start of a line, so a message may still mention CLAUDE.md.
+#
+# Escape hatch: `git commit --no-verify` skips this, like every hook. Never use it to land a trailer on `main`.
+#
+# Adapted from the Oven Heaven repo's hook.
+
+msg_file="$1"
+[ -f "$msg_file" ] || exit 0
+
+# Drop comment lines the way git will. The comment character is configurable (`core.commentChar`), so it is
+# read rather than assumed; `auto` can't be resolved from here and falls back to `#`, git's usual pick.
+comment_char=$(git config --get core.commentChar 2>/dev/null || true)
+case "$comment_char" in
+  ''|auto) comment_char='#' ;;
+  *) comment_char=$(printf '%s' "$comment_char" | cut -c1) ;;
+esac
+# Inside a bracket expression, so a regex metacharacter such as `.` is matched literally.
+body=$(sed "s/^[[:space:]]*[$comment_char].*$//" "$msg_file")
+
+bad=$(printf '%s\n' "$body" | grep -n -i -E '^[[:space:]]*(Co-Authored-By:[[:space:]]*.*Claude|Claude-Session:)' || true)
+
+if [ -n "$bad" ]; then
+  echo "commit-msg: REFUSED — this commit message carries a Claude trailer." >&2
+  echo "" >&2
+  printf '%s\n' "$bad" >&2
+  echo "" >&2
+  echo "This project doesn't allow 'Co-Authored-By: Claude ...' or 'Claude-Session: ...'." >&2
+  echo "Remove those lines and commit again — the subject and body are otherwise fine." >&2
+  echo "" >&2
+  echo "A real human co-author is allowed; only the Claude trailers are refused." >&2
+  exit 1
+fi
+
+exit 0

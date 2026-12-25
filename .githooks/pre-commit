@@ -1,0 +1,88 @@
+#!/bin/sh
+#
+# Copy All Problems — pre-commit gate. Checks that the version and IDE range agree in every file, then
+# compiles the plugin, runs the tests and validates the plugin descriptor. Enable once per clone with:
+#   git config core.hooksPath .githooks
+#
+# IT REFUSES RATHER THAN SKIPS: a missing tool or an unreadable value fails the commit. A gate that skips
+# quietly looks the same as a gate that passed.
+#
+# NOT RUN HERE, because each has its own place in a release:
+#   - `buildPlugin` rewrites the tracked zip in dist/, which must not change in the middle of a commit.
+#   - `verifyPlugin` checks against three full IDEs, and downloads gigabytes the first time.
+#
+# Adapted from the Oven Heaven repo's hook.
+
+# A git started from a GUI (IntelliJ, PhpStorm) doesn't see the shell's PATH. Append the usual install dirs
+# AFTER the inherited PATH, so a terminal's own choice still wins. Missing dirs are harmless.
+PATH="$PATH:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:$HOME/.local/bin"
+export PATH
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+# The checks below read the WORKING TREE, not the index. Warn when a staged file was edited again afterwards,
+# because then they don't check exactly what is being committed. Partial staging is legitimate, so only warn.
+dirty_staged=$(git diff --cached --name-only --diff-filter=ACMR 2>/dev/null | while IFS= read -r f; do
+    git diff --quiet -- "$f" 2>/dev/null || printf '%s\n' "$f"
+done)
+if [ -n "$dirty_staged" ]; then
+    echo "  ⚠️ These STAGED files also have UNSTAGED changes, so the checks below read text you are NOT committing."
+    echo "     To check exactly the commit: git add them, or git stash -k first."
+    printf '%s\n' "$dirty_staged" | sed 's/^/       /'
+fi
+
+echo "› pre-commit: version and IDE range…"
+
+gradle_file=build.gradle.kts
+xml_file=src/main/resources/META-INF/plugin.xml
+failed=0
+fail() {
+    echo "  ✖ $1"
+    failed=1
+}
+
+# `tr` drops the CR of a Windows checkout.
+version=$(tr -d '\r' < "$gradle_file" | sed -n 's/^version = "\([^"]*\)".*/\1/p' | head -n 1)
+since=$(tr -d '\r' < "$gradle_file" | sed -n 's/.*sinceBuild = "\([^"]*\)".*/\1/p' | head -n 1)
+until=$(tr -d '\r' < "$gradle_file" | sed -n 's/.*untilBuild = "\([^"]*\)".*/\1/p' | head -n 1)
+xml_version=$(tr -d '\r' < "$xml_file" | sed -n 's/.*<version>\([^<]*\)<\/version>.*/\1/p' | head -n 1)
+notes_version=$(tr -d '\r' < "$xml_file" | sed -n '/<change-notes>/,/<\/change-notes>/s/.*<b>\([0-9][0-9.]*\)<\/b>.*/\1/p' | head -n 1)
+
+if [ -z "$version" ] || [ -z "$since" ] || [ -z "$until" ]; then
+    fail "could not read version / sinceBuild / untilBuild from $gradle_file"
+else
+    [ "$xml_version" = "$version" ] || fail "plugin.xml <version> is '$xml_version', $gradle_file has '$version'"
+    [ "$notes_version" = "$version" ] || fail "the top change note in plugin.xml is for '$notes_version', not '$version'"
+    grep -qF "<idea-version since-build=\"$since\" until-build=\"$until\"/>" "$xml_file" || fail "plugin.xml <idea-version> is not $since to $until"
+    grep -qF "copy-problems-$version.zip" README.md || fail "README.md doesn't name copy-problems-$version.zip"
+    grep -qF "currently \`$version\`" CLAUDE.md || fail "CLAUDE.md doesn't say: currently \`$version\`"
+    for doc in README.md CLAUDE.md; do
+        grep -qF "\`$since\`–\`$until\`" "$doc" || fail "$doc doesn't give the IDE range \`$since\`–\`$until\`"
+    done
+fi
+
+if [ "$failed" -ne 0 ]; then
+    echo "  Commit aborted. Make these files agree, then commit again."
+    exit 1
+fi
+echo "  ✓ $version, $since to $until, everywhere."
+
+echo "› pre-commit: compile, tests, plugin descriptor…"
+
+# gradlew.bat finds an installed JDK by itself on Windows; the sh script needs one on PATH or in JAVA_HOME.
+case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*) gradle=./gradlew.bat ;;
+    *) gradle=./gradlew ;;
+esac
+
+if ! "$gradle" test verifyPluginProjectConfiguration verifyPluginStructure --console=plain --quiet; then
+    echo "  ✖ Gradle checks failed — commit aborted. Fix the problems above."
+    exit 1
+fi
+
+if [ -d src/test ]; then
+    echo "  ✓ Compiled, tests passed, descriptor valid."
+else
+    echo "  ✓ Compiled, descriptor valid (the project has no tests yet)."
+fi
+exit 0
